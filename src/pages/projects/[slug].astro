@@ -1,0 +1,85 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/profile';
+import { formatYears, getProjects, repoUrl } from '../../lib/projects';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { project } = Astro.props;
+const { title, summary, repo } = project.data;
+const years = formatYears(project.data);
+const links = [...(repo ? [{ label: 'GitHub', href: repoUrl(repo) }] : []), ...project.data.links];
+const { Content } = await render(project);
+const hasWriteUp = Boolean(project.body?.trim());
+---
+
+<BaseLayout title={`${title} | ${profile.name}`} description={summary}>
+  <a class="back-link no-print" href="/">← Home</a>
+
+  <header>
+    <h1>{title}</h1>
+    {years && <p class="meta years">{years}</p>}
+    {summary && <p class="summary">{summary}</p>}
+    {
+      links.length > 0 && (
+        <p class="links">
+          {links.map((link) => (
+            <a href={link.href}>{link.label}</a>
+          ))}
+        </p>
+      )
+    }
+  </header>
+
+  {
+    hasWriteUp ? (
+      <div class="prose">
+        <Content />
+      </div>
+    ) : (
+      <p class="stub">Write-up coming soon.</p>
+    )
+  }
+</BaseLayout>
+
+<style>
+  header {
+    margin-bottom: 2.5rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.5rem);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+
+  .years {
+    margin-top: 0.375rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summary {
+    margin-top: 0.5rem;
+    max-width: 40rem;
+    font-size: 1.125rem;
+    color: var(--muted);
+  }
+
+  .links {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .stub {
+    color: var(--muted);
+  }
+</style>

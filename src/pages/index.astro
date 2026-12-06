@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import Icon from '../components/Icon.astro';
+import { profile } from '../data/profile';
+import { formatYears, getProjects, repoUrl } from '../lib/projects';
+
+const projects = await getProjects();
+---
+
+<BaseLayout title={`${profile.name} | ${profile.tagline}`} description={`${profile.name}, ${profile.tagline}.`}>
+  <header class="hero">
+    <h1>{profile.name}</h1>
+    <p class="tagline">{profile.tagline}</p>
+    <ContactLinks />
+  </header>
+
+  <section class="section">
+    <h2 class="section-title">Projects</h2>
+    <ul class="cards">
+      {
+        projects.map((project) => {
+          const { title, summary, repo } = project.data;
+          const years = formatYears(project.data);
+          return (
+            <li class="card">
+              <h3>
+                <a class="card-link" href={`/projects/${project.id}/`}>
+                  {title}
+                </a>
+              </h3>
+              {summary && <p>{summary}</p>}
+              <div class="card-footer">
+                {years && <span>{years}</span>}
+                {repo && (
+                  <a class="card-repo" href={repoUrl(repo)} aria-label={`${title} on GitHub`}>
+                    <Icon name="github" />
+                  </a>
+                )}
+                <span class="card-arrow" aria-hidden="true">
+                  →
+                </span>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Work</h2>
+    <p>My work history is on my <a href="/resume/">résumé</a>.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    margin-bottom: 3.5rem;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 6vw, 3rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .tagline {
+    margin: 0.5rem 0 1.25rem;
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1rem;
+  }
+
+  /* The whole card is clickable through .card-link's ::after, which covers
+     it; the repo link sits above that layer so it stays clickable on its own. */
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-height: 8.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    transition:
+      border-color 120ms ease,
+      background-color 120ms ease;
+  }
+
+  .card:hover {
+    border-color: var(--underline);
+    background: var(--surface-hover);
+  }
+
+  .card:has(.card-link:focus-visible) {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  .card h3 {
+    font-size: 1.0625rem;
+  }
+
+  .card-link {
+    text-decoration: none;
+  }
+
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .card-link:focus-visible {
+    outline: none;
+  }
+
+  .card p {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .card-repo {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    border-radius: var(--radius);
+    color: var(--muted);
+  }
+
+  .card-repo:hover {
+    color: var(--fg);
+  }
+
+  .card-arrow {
+    margin-left: auto;
+    color: var(--muted);
+    transition:
+      color 120ms ease,
+      transform 120ms ease;
+  }
+
+  .card:hover .card-arrow {
+    color: var(--fg);
+    transform: translateX(3px);
+  }
+</style>
