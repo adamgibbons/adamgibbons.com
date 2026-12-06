@@ -9,7 +9,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string().optional(),
-    // Position on the home page, ascending.
+    // Home page sorts newest first by year; this breaks ties (ascending).
     order: z.number(),
     // Shown as "2019", or as a span ("2012–2019", "2012–present") when endYear is set.
     year: z.number().int().optional(),

@@ -2,9 +2,17 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Project = CollectionEntry<'projects'>;
 
-/** All projects in home page order. */
+/** The most recent year a project covers; ongoing ("present") counts as the build year. */
+function latestYear({ year, endYear }: Project['data']): number {
+  if (endYear === 'present') return new Date().getFullYear();
+  return endYear ?? year ?? 0;
+}
+
+/** All projects in home page order: newest first, ties broken by `order`. */
 export async function getProjects(): Promise<Project[]> {
-  return (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return (await getCollection('projects')).sort(
+    (a, b) => latestYear(b.data) - latestYear(a.data) || a.data.order - b.data.order,
+  );
 }
 
 export function repoUrl(repo: string): string {
