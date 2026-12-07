@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
@@ -14,7 +15,7 @@ export const getStaticPaths = (async () => {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { project } = Astro.props;
-const { title, summary, url, repo, links } = project.data;
+const { title, summary, image, url, repo, links } = project.data;
 const years = formatYears(project.data);
 const { Content } = await render(project);
 const hasWriteUp = Boolean(project.body?.trim());
@@ -49,6 +50,25 @@ const hasWriteUp = Boolean(project.body?.trim());
       )
     }
   </header>
+
+  {
+    image ? (
+      <div class="media">
+        <Image
+          src={image}
+          alt=""
+          widths={[800, 1280, 1696]}
+          sizes="(min-width: 56rem) 53rem, calc(100vw - 3rem)"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    ) : (
+      <div class="media media--placeholder no-print">
+        <Icon name="image" size={40} />
+      </div>
+    )
+  }
 
   {
     hasWriteUp ? (
@@ -115,6 +135,34 @@ const hasWriteUp = Boolean(project.body?.trim());
   .icon-link :global(svg) {
     flex-shrink: 0;
     color: var(--muted);
+  }
+
+  /* Same 16:10 frame as the home page cards, so one image crops the same way
+     in both places. */
+  .media {
+    aspect-ratio: 16 / 10;
+    margin-bottom: 2.5rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    background: var(--badge-bg);
+  }
+
+  .media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media--placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+
+  .media--placeholder :global(svg) {
+    opacity: 0.6;
   }
 
   .stub {
