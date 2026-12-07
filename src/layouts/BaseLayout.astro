@@ -5,9 +5,11 @@ import { profile } from '../data/profile';
 interface Props {
   title: string;
   description?: string;
+  /** Use the wider page column on desktop (home page card grid). */
+  wide?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, wide = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -23,7 +25,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
-    <div class="container">
+    <div class:list={['container', { 'container--wide': wide }]}>
       <main>
         <slot />
       </main>

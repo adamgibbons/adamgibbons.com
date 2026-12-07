@@ -2,8 +2,9 @@
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
 import { profile } from '../../data/profile';
-import { formatYears, getProjects, repoUrl } from '../../lib/projects';
+import { displayUrl, formatYears, getProjects, repoUrl } from '../../lib/projects';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
@@ -13,9 +14,8 @@ export const getStaticPaths = (async () => {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { project } = Astro.props;
-const { title, summary, repo } = project.data;
+const { title, summary, url, repo, links } = project.data;
 const years = formatYears(project.data);
-const links = [...(repo ? [{ label: 'GitHub', href: repoUrl(repo) }] : []), ...project.data.links];
 const { Content } = await render(project);
 const hasWriteUp = Boolean(project.body?.trim());
 ---
@@ -28,8 +28,20 @@ const hasWriteUp = Boolean(project.body?.trim());
     {years && <p class="meta years">{years}</p>}
     {summary && <p class="summary">{summary}</p>}
     {
-      links.length > 0 && (
+      (url || repo || links.length > 0) && (
         <p class="links">
+          {url && (
+            <a class="icon-link" href={url}>
+              <Icon name="globe" />
+              <span>{displayUrl(url)}</span>
+            </a>
+          )}
+          {repo && (
+            <a class="icon-link" href={repoUrl(repo)}>
+              <Icon name="github" />
+              <span>GitHub</span>
+            </a>
+          )}
           {links.map((link) => (
             <a href={link.href}>{link.label}</a>
           ))}
@@ -74,9 +86,35 @@ const hasWriteUp = Boolean(project.body?.trim());
 
   .links {
     display: flex;
-    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
     margin-top: 1rem;
     font-size: 0.9375rem;
+  }
+
+  /* Underline only the label, not the icon. */
+  .icon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    text-decoration: none;
+  }
+
+  .icon-link span {
+    text-decoration: underline;
+    text-decoration-color: var(--underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .icon-link:hover span {
+    text-decoration-color: currentColor;
+  }
+
+  .icon-link :global(svg) {
+    flex-shrink: 0;
+    color: var(--muted);
   }
 
   .stub {

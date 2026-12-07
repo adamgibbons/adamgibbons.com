@@ -15,6 +15,12 @@ export async function getProjects(): Promise<Project[]> {
   );
 }
 
+/** A URL as link text: "example.com/path", without scheme or trailing slash. */
+export function displayUrl(url: string): string {
+  const { host, pathname } = new URL(url);
+  return host + pathname.replace(/\/$/, '');
+}
+
 export function repoUrl(repo: string): string {
   return `https://github.com/${repo}`;
 }
