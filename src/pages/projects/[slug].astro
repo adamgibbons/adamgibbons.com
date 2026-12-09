@@ -5,7 +5,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { profile } from '../../data/profile';
-import { displayUrl, formatYears, getProjects, repoUrl } from '../../lib/projects';
+import { displayUrl, formatYears, getProjects, projectImages, repoUrl } from '../../lib/projects';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
@@ -15,7 +15,8 @@ export const getStaticPaths = (async () => {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { project } = Astro.props;
-const { title, summary, image, url, repo, links } = project.data;
+const { title, summary, url, repo, links } = project.data;
+const { page: image } = projectImages(project);
 const years = formatYears(project.data);
 const { Content } = await render(project);
 const hasWriteUp = Boolean(project.body?.trim());
@@ -26,8 +27,8 @@ const hasWriteUp = Boolean(project.body?.trim());
 
   <header>
     <h1>{title}</h1>
-    {years && <p class="meta years">{years}</p>}
     {summary && <p class="summary">{summary}</p>}
+    {years && <p class="meta years">{years}</p>}
     {
       (url || repo || links.length > 0) && (
         <p class="links">
@@ -71,12 +72,10 @@ const hasWriteUp = Boolean(project.body?.trim());
   }
 
   {
-    hasWriteUp ? (
+    hasWriteUp && (
       <div class="prose">
         <Content />
       </div>
-    ) : (
-      <p class="stub">Write-up coming soon.</p>
     )
   }
 </BaseLayout>
@@ -163,9 +162,5 @@ const hasWriteUp = Boolean(project.body?.trim());
 
   .media--placeholder :global(svg) {
     opacity: 0.6;
-  }
-
-  .stub {
-    color: var(--muted);
   }
 </style>

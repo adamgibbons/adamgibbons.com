@@ -14,4 +14,5 @@ Content:
 
 - `src/data/profile.ts`: name, tagline and contact links.
 - `src/data/resume.ts`: everything on `/resume`.
-- `src/content/projects/*.md`: one file per project. The frontmatter is the home page card, and the body is the page at `/projects/<file name>/`.
+- `src/content/projects/<name>/index.md`: one folder per project. The frontmatter is the home page card, and the body is the page at `/projects/<name>/`.
+- `src/content/projects/<name>/`: that project's images, next to its `index.md`. `thumb.png` is the card image and `page.png` the image on its page (jpg, webp and avif work too). If there's only one, it's used for both. Any other image can go in the Markdown body by relative path (`./screenshot.png`).

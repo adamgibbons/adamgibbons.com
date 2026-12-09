@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactLinks from '../components/ContactLinks.astro';
 import Icon from '../components/Icon.astro';
 import { profile } from '../data/profile';
-import { formatYears, getProjects } from '../lib/projects';
+import { formatYears, getProjects, projectImages } from '../lib/projects';
 
 const projects = await getProjects();
 ---
@@ -21,15 +21,16 @@ const projects = await getProjects();
     <ul class="cards">
       {
         projects.map((project, index) => {
-          const { title, summary, image } = project.data;
+          const { title, summary } = project.data;
+          const { thumb } = projectImages(project);
           const years = formatYears(project.data);
           return (
             <li>
               <a class="card" href={`/projects/${project.id}/`}>
                 <div class="card-media">
-                  {image ? (
+                  {thumb ? (
                     <Image
-                      src={image}
+                      src={thumb}
                       alt=""
                       widths={[400, 800]}
                       loading={index < 3 ? 'eager' : 'lazy'}

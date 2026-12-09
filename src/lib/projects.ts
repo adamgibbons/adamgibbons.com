@@ -1,6 +1,27 @@
+import type { ImageMetadata } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Project = CollectionEntry<'projects'>;
+
+// A project's images live in its folder, next to its index.md
+// (src/content/projects/ics/), and are found by file name:
+// thumb.* is the home page card, page.* sits below the project page header.
+const imageFiles = import.meta.glob<ImageMetadata>(
+  '/src/content/projects/*/{thumb,page}.{png,jpg,jpeg,webp,avif}',
+  { eager: true, import: 'default' },
+);
+
+function findImage(slug: string, name: 'thumb' | 'page'): ImageMetadata | undefined {
+  const prefix = `/src/content/projects/${slug}/${name}.`;
+  return Object.entries(imageFiles).find(([path]) => path.startsWith(prefix))?.[1];
+}
+
+/** A project's card and page images. Each falls back to the other, so one file can serve both. */
+export function projectImages(project: Project): { thumb?: ImageMetadata; page?: ImageMetadata } {
+  const thumb = findImage(project.id, 'thumb');
+  const page = findImage(project.id, 'page');
+  return { thumb: thumb ?? page, page: page ?? thumb };
+}
 
 /** The most recent year a project covers; ongoing ("present") counts as the build year. */
 function latestYear({ year, endYear }: Project['data']): number {

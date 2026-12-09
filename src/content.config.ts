@@ -2,15 +2,16 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// One Markdown file per project. Frontmatter feeds the home page card; the
-// body is the project's own page at /projects/<file name>/.
+// One folder per project, holding an index.md (ics/index.md). Frontmatter
+// feeds the home page card; the body is the project's own page at
+// /projects/<folder name>/. The glob loader drops the trailing /index from the
+// ID, so the folder name is the slug.
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
-  schema: ({ image }) => z.object({
+  // Images aren't frontmatter: they're found by file name in the project's
+  // folder (ics/thumb.png, ics/page.png). See projectImages in src/lib/projects.ts.
+  schema: z.object({
     title: z.string(),
-    // Card image, relative to the Markdown file (e.g. ./ics.png). Cards without
-    // one show a placeholder.
-    image: image().optional(),
     summary: z.string().optional(),
     // Home page sorts newest first by year; this breaks ties (ascending).
     order: z.number(),
