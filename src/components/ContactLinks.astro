@@ -1,12 +1,25 @@
 ---
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
+
+// Icon-only links: each is named by its aria-label, also shown as a tooltip.
+const links = [
+  { icon: 'linkedin', label: 'LinkedIn', href: profile.links.linkedin },
+  { icon: 'github', label: 'GitHub', href: profile.links.github },
+  { icon: 'mail', label: profile.email, href: `mailto:${profile.email}` },
+] as const;
 ---
 
 <ul class="contact">
-  <li><Icon name="mail" /><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
-  <li><Icon name="linkedin" /><a href={profile.links.linkedin}>LinkedIn</a></li>
-  <li><Icon name="github" /><a href={profile.links.github}>GitHub</a></li>
+  {
+    links.map(({ icon, label, href }) => (
+      <li>
+        <a href={href} aria-label={label} title={label}>
+          <Icon name={icon} size={28} />
+        </a>
+      </li>
+    ))
+  }
 </ul>
 
 <style>
@@ -14,17 +27,15 @@ import { profile } from '../data/profile';
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.25rem;
-    font-size: 0.9375rem;
   }
 
-  li {
+  a {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    color: var(--muted);
+    transition: color 120ms ease;
   }
 
-  li :global(svg) {
-    flex-shrink: 0;
-    color: var(--muted);
+  a:hover {
+    color: var(--fg);
   }
 </style>

@@ -7,7 +7,7 @@ export type Project = CollectionEntry<'projects'>;
 // (src/content/projects/ics/), and are found by file name:
 // thumb.* is the home page card, page.* sits below the project page header.
 const imageFiles = import.meta.glob<ImageMetadata>(
-  '/src/content/projects/*/{thumb,page}.{png,jpg,jpeg,webp,avif}',
+  '/src/content/projects/*/{thumb,page}.{png,jpg,jpeg,webp,avif,svg}',
   { eager: true, import: 'default' },
 );
 

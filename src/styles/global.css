@@ -96,9 +96,18 @@ a:focus-visible {
 /* Layout */
 
 .container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   max-width: var(--page-width);
   margin-inline: auto;
   padding: 3rem 1.5rem;
+}
+
+/* Pushes the footer to the bottom of the viewport on short pages. */
+.container > main {
+  flex: 1;
 }
 
 @media (min-width: 64rem) {
@@ -240,6 +249,7 @@ a:focus-visible {
   }
 
   .container {
+    min-height: 0;
     max-width: none;
     padding: 0;
   }

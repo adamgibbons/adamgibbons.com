@@ -11,8 +11,10 @@ const projects = await getProjects();
 
 <BaseLayout wide title={`${profile.name} | ${profile.tagline}`} description={`${profile.name}, ${profile.tagline}.`}>
   <header class="hero">
-    <h1>{profile.name}</h1>
-    <p class="tagline">{profile.tagline}</p>
+    <div class="hero-text">
+      <h1>{profile.name}</h1>
+      <p class="tagline">{profile.tagline}</p>
+    </div>
     <ContactLinks />
   </header>
 
@@ -62,8 +64,19 @@ const projects = await getProjects();
 </BaseLayout>
 
 <style>
+  /* Name and tagline on the left, contact links top right. When there isn't
+     room for both side by side, the links wrap below the tagline. */
   .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
     margin-bottom: 3.5rem;
+  }
+
+  .hero-text {
+    flex: 1 1 24rem;
   }
 
   h1 {
@@ -73,7 +86,7 @@ const projects = await getProjects();
   }
 
   .tagline {
-    margin: 0.5rem 0 1.25rem;
+    margin-top: 0.5rem;
     font-size: 1.25rem;
     color: var(--muted);
   }

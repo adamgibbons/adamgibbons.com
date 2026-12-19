@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+  <title>Double-Entry Ledger</title>
+  <defs>
+    <!-- Ledger paper: faint ruled lines every 50 units. -->
+    <pattern id="rules" width="1600" height="50" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="49.5" x2="1600" y2="49.5" stroke="#2f5c4a" stroke-width="2" />
+    </pattern>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2c272" />
+      <stop offset="1" stop-color="#b8903f" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="1000" fill="#1d3b30" />
+  <rect width="1600" height="1000" fill="url(#rules)" opacity="0.55" />
+  <!-- Double margin rule, as on a ledger page -->
+  <line x1="230" y1="0" x2="230" y2="1000" stroke="#a5513f" stroke-width="3" opacity="0.6" />
+  <line x1="244" y1="0" x2="244" y2="1000" stroke="#a5513f" stroke-width="3" opacity="0.6" />
+
+  <g transform="translate(0 -30)">
+  <g fill="url(#brass)" stroke="none">
+    <!-- Base -->
+    <rect x="630" y="820" width="340" height="34" rx="10" />
+    <rect x="700" y="790" width="200" height="38" rx="10" />
+    <!-- Column -->
+    <rect x="786" y="250" width="28" height="550" rx="6" />
+    <!-- Finial -->
+    <circle cx="800" cy="236" r="24" />
+    <!-- Beam, level: debits equal credits -->
+    <rect x="440" y="290" width="720" height="22" rx="11" />
+    <circle cx="800" cy="301" r="30" />
+    <circle cx="452" cy="301" r="16" />
+    <circle cx="1148" cy="301" r="16" />
+
+    <!-- Left pan -->
+    <path d="M318 572 H586 A134 76 0 0 1 318 572 Z" />
+    <rect x="306" y="562" width="292" height="16" rx="8" />
+    <!-- Right pan -->
+    <path d="M1014 572 H1282 A134 76 0 0 1 1014 572 Z" />
+    <rect x="1002" y="562" width="292" height="16" rx="8" />
+  </g>
+
+  <!-- Hanging cords -->
+  <g stroke="#d6b45f" stroke-width="5" stroke-linecap="round">
+    <line x1="452" y1="301" x2="322" y2="566" />
+    <line x1="452" y1="301" x2="582" y2="566" />
+    <line x1="1148" y1="301" x2="1018" y2="566" />
+    <line x1="1148" y1="301" x2="1278" y2="566" />
+  </g>
+
+  <!-- Pivot pin -->
+  <circle cx="800" cy="301" r="10" fill="#1d3b30" />
+
+  <!-- Debit and credit marks on the pans -->
+  <g fill="#1d3b30" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="52" text-anchor="middle">
+    <text x="452" y="626">Dr</text>
+    <text x="1148" y="626">Cr</text>
+  </g>
+  </g>
+</svg>
