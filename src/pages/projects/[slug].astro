@@ -15,7 +15,7 @@ export const getStaticPaths = (async () => {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { project } = Astro.props;
-const { title, summary, url, repo, links } = project.data;
+const { title, summary, url, repo, links, published } = project.data;
 const { page: image } = projectImages(project);
 const years = formatYears(project.data);
 const { Content } = await render(project);
@@ -24,6 +24,24 @@ const hasWriteUp = Boolean(project.body?.trim());
 
 <BaseLayout title={`${title} | ${profile.name}`} description={summary}>
   <a class="back-link no-print" href="/">← Home</a>
+
+  {
+    /* Dev only: posts to src/integrations/publish-toggle.ts, which rewrites
+       `published:` in this project's index.md. Never rendered in a build. */
+    import.meta.env.DEV && (
+      <form class="publish no-print" method="post" action="/_dev/publish">
+        <input type="hidden" name="slug" value={project.id} />
+        <input type="hidden" name="published" value={String(!published)} />
+        <span class:list={['badge', { 'badge--outline': published }]}>
+          {published ? 'Published' : 'Unpublished'}
+        </span>
+        <span class="publish-note">
+          {published ? 'Included in production builds.' : 'Left out of production builds.'}
+        </span>
+        <button type="submit">{published ? 'Unpublish' : 'Publish'}</button>
+      </form>
+    )
+  }
 
   <header>
     <h1>{title}</h1>
@@ -81,6 +99,38 @@ const hasWriteUp = Boolean(project.body?.trim());
 </BaseLayout>
 
 <style>
+  .publish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 2rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+  }
+
+  .publish-note {
+    color: var(--muted);
+  }
+
+  .publish button {
+    margin-left: auto;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .publish button:hover {
+    background: var(--surface-hover);
+    border-color: var(--underline);
+  }
+
   header {
     margin-bottom: 2.5rem;
   }

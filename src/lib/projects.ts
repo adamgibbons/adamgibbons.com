@@ -29,9 +29,17 @@ function latestYear({ year, endYear }: Project['data']): number {
   return endYear ?? year ?? 0;
 }
 
-/** All projects in home page order: newest first, ties broken by `order`. */
+/**
+ * All projects in home page order: newest first, ties broken by `order`.
+ * Production builds leave out unpublished projects, so they get neither a card
+ * nor a page; dev lists them all so they can be previewed and published.
+ */
 export async function getProjects(): Promise<Project[]> {
-  return (await getCollection('projects')).sort(
+  const projects = await getCollection(
+    'projects',
+    (project) => import.meta.env.DEV || project.data.published,
+  );
+  return projects.sort(
     (a, b) => latestYear(b.data) - latestYear(a.data) || a.data.order - b.data.order,
   );
 }

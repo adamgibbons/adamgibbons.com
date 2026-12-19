@@ -23,13 +23,15 @@ const projects = await getProjects();
     <ul class="cards">
       {
         projects.map((project, index) => {
-          const { title, summary } = project.data;
+          const { title, summary, published } = project.data;
           const { thumb } = projectImages(project);
           const years = formatYears(project.data);
           return (
             <li>
               <a class="card" href={`/projects/${project.id}/`}>
                 <div class="card-media">
+                  {/* Only dev lists unpublished projects; a build leaves them out. */}
+                  {!published && <span class="badge card-status">Unpublished</span>}
                   {thumb ? (
                     <Image
                       src={thumb}
@@ -125,6 +127,7 @@ const projects = await getProjects();
   }
 
   .card-media {
+    position: relative;
     aspect-ratio: 16 / 10;
     overflow: hidden;
     border-bottom: 1px solid var(--border);
@@ -141,6 +144,14 @@ const projects = await getProjects();
 
   .card:hover .card-media :global(img) {
     transform: scale(1.03);
+  }
+
+  .card-status {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1;
+    border-color: var(--border);
   }
 
   .card-placeholder {

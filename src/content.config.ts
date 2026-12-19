@@ -12,6 +12,10 @@ const projects = defineCollection({
   // folder (ics/thumb.png, ics/page.png). See projectImages in src/lib/projects.ts.
   schema: z.object({
     title: z.string(),
+    // false leaves the project out of production builds entirely (no card, no
+    // page). Dev shows every project, with a toggle on the project page that
+    // rewrites this line (src/integrations/publish-toggle.ts).
+    published: z.boolean(),
     summary: z.string().optional(),
     // Home page sorts newest first by year; this breaks ties (ascending).
     order: z.number(),

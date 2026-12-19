@@ -1,5 +1,6 @@
 ---
 title: ics
+published: true
 summary: iCalendar (ics) file generator for Node.js.
 order: 1
 year: 2012
