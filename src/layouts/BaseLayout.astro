@@ -33,5 +33,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <p>© {new Date().getFullYear()} {profile.name}. All rights reserved.</p>
       </footer>
     </div>
+    {
+      /* Production builds only, so local dev visits aren't counted. */
+      import.meta.env.PROD && (
+        <Fragment>
+          <!-- Cloudflare Web Analytics -->
+          <script
+            is:inline
+            type="module"
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon='{"token": "f5f17940dd9f4b6099235041f93aeb66"}'
+          ></script>
+          <!-- End Cloudflare Web Analytics -->
+        </Fragment>
+      )
+    }
   </body>
 </html>
